@@ -91,12 +91,14 @@
                 @if(in_array($roleSlug, ['super_admin', 'faculty'], true))
                 <a href="{{ route('lms.index') }}" class="block px-3 py-1.5 rounded-lg {{ request()->routeIs('lms.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800' }}">LMS & E-Learning</a>
                 @endif
+                @if(in_array($roleSlug, ['super_admin', 'faculty', 'student'], true))
+                <a href="{{ route('placements.index') }}" class="block px-3 py-1.5 rounded-lg {{ request()->routeIs('placements.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800' }}">Placement & Career</a>
+                @endif
             </div>
 
             @if($roleSlug === 'super_admin')
             <div>
                 <div class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Career, Compliance & Admin</div>
-                <a href="{{ route('placements.index') }}" class="block px-3 py-1.5 rounded-lg {{ request()->routeIs('placements.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800' }}">Placement & Career</a>
                 <a href="{{ route('scholarships.index') }}" class="block px-3 py-1.5 rounded-lg {{ request()->routeIs('scholarships.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800' }}">Scholarships</a>
                 <a href="{{ route('certificates.index') }}" class="block px-3 py-1.5 rounded-lg {{ request()->routeIs('certificates.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800' }}">Certificates & QR</a>
                 <a href="{{ route('grievances.index') }}" class="block px-3 py-1.5 rounded-lg {{ request()->routeIs('grievances.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800' }}">Grievances & Discipline</a>

@@ -106,6 +106,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/payroll/{payroll}/payslip', [HrPayrollController::class, 'payslip'])->name('payroll.payslip');
     });
 
+    // Placement & Career (Role-scoped: Admin & Faculty can create/manage; Students can view & apply)
+    Route::middleware('role:super_admin,faculty,student')->group(function () {
+        Route::get('/placements', [CareerComplianceController::class, 'placements'])->name('placements.index');
+        Route::post('/placements/drives', [CareerComplianceController::class, 'storeDrive'])->name('placements.drives.store');
+        Route::post('/placements/apply', [CareerComplianceController::class, 'applyDrive'])->name('placements.apply');
+        Route::post('/placements/applications/{application}/status', [CareerComplianceController::class, 'updatePlacementStatus'])->name('placements.status');
+    });
+
     // Admin ERP Modules (Super Admin)
     Route::middleware('role:super_admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -146,11 +154,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/transport', [FacilityLmsController::class, 'transport'])->name('transport.index');
         Route::post('/transport/allocate', [FacilityLmsController::class, 'allocateTransport'])->name('transport.allocate');
-
-        Route::get('/placements', [CareerComplianceController::class, 'placements'])->name('placements.index');
-        Route::post('/placements/drives', [CareerComplianceController::class, 'storeDrive'])->name('placements.drives.store');
-        Route::post('/placements/apply', [CareerComplianceController::class, 'applyDrive'])->name('placements.apply');
-        Route::post('/placements/applications/{application}/status', [CareerComplianceController::class, 'updatePlacementStatus'])->name('placements.status');
 
         Route::get('/scholarships', [CareerComplianceController::class, 'scholarships'])->name('scholarships.index');
         Route::post('/scholarships/apply', [CareerComplianceController::class, 'applyScholarship'])->name('scholarships.apply');

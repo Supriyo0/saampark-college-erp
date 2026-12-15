@@ -21,36 +21,108 @@ class CareerComplianceController extends Controller
     // Module 21: Placement & Career
     public function placements(): View
     {
-        $companies = PlacementCompany::all();
-        $drives = PlacementDrive::with('company')->latest()->get();
-        $applications = PlacementApplication::with(['drive.company', 'student.course'])->latest()->get();
-        $students = Student::where('status', 'Active')->get();
+        $roleSlug = auth()->user()?->role?->slug;
+        $canCreateDrive = in_array($roleSlug, ['super_admin', 'faculty'], true);
+        $canManageStatus = in_array($roleSlug, ['super_admin', 'faculty'], true);
+        $currentStudent = $roleSlug === 'student'
+            ? Student::where('user_id', auth()->id())->first()
+            : null;
 
-        return view('placements.index', compact('companies', 'drives', 'applications', 'students'));
+        $companies = PlacementCompany::orderBy('name')->get();
+        $drives = PlacementDrive::with('company')->latest()->get();
+        $applicationsQuery = PlacementApplication::with(['drive.company', 'student.course'])->latest();
+        if ($roleSlug === 'student' && $currentStudent) {
+            $applicationsQuery->where('student_id', $currentStudent->id);
+        }
+        $applications = $applicationsQuery->get();
+        $students = Student::where('status', 'Active')->orderBy('full_name')->get();
+
+        return view('placements.index', compact(
+            'companies',
+            'drives',
+            'applications',
+            'students',
+            'canCreateDrive',
+            'canManageStatus',
+            'currentStudent'
+        ));
     }
 
     public function storeDrive(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'placement_company_id' => 'required|exists:placement_companies,id',
+        if (! in_array($request->user()?->role?->slug, ['super_admin', 'faculty'], true)) {
+            abort(403, 'You are not authorized to schedule placement drives or register companies.');
+        }
+
+        $isNewCompany = $request->input('placement_company_id') === '__new__';
+
+        $rules = [
+            'placement_company_id' => $isNewCompany ? 'required|in:__new__' : 'required|exists:placement_companies,id',
             'job_title' => 'required|string|max:255',
             'package_lpa' => 'required|numeric|min:1',
             'eligibility_cgpa' => 'required|numeric|min:0|max:10',
             'drive_date' => 'required|date',
             'drive_type' => 'required|in:Full-Time,Internship',
-        ]);
-        PlacementDrive::create($data);
+        ];
 
-        return back()->with('success', 'Placement drive scheduled.');
+        if ($isNewCompany) {
+            $rules['company_name'] = 'required|string|max:255';
+            $rules['company_industry'] = 'required|string|max:80';
+            $rules['hr_name'] = 'nullable|string|max:255';
+            $rules['hr_email'] = 'nullable|email|max:255';
+            $rules['hr_phone'] = 'nullable|string|max:20';
+            $rules['website'] = 'nullable|string|max:255';
+        }
+
+        $data = $request->validate($rules);
+
+        if ($isNewCompany) {
+            $company = PlacementCompany::firstOrCreate(
+                ['name' => trim($data['company_name'])],
+                [
+                    'industry' => trim($data['company_industry']),
+                    'hr_name' => $data['hr_name'] ?? null,
+                    'hr_email' => $data['hr_email'] ?? null,
+                    'hr_phone' => $data['hr_phone'] ?? null,
+                    'website' => $data['website'] ?? null,
+                ]
+            );
+            $companyId = $company->id;
+        } else {
+            $companyId = (int) $data['placement_company_id'];
+        }
+
+        PlacementDrive::create([
+            'placement_company_id' => $companyId,
+            'job_title' => $data['job_title'],
+            'package_lpa' => $data['package_lpa'],
+            'eligibility_cgpa' => $data['eligibility_cgpa'],
+            'drive_date' => $data['drive_date'],
+            'drive_type' => $data['drive_type'],
+        ]);
+
+        return back()->with('success', $isNewCompany ? 'New company registered and placement drive scheduled.' : 'Placement drive scheduled.');
     }
 
     public function applyDrive(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'placement_drive_id' => 'required|exists:placement_drives,id',
-            'student_id' => 'required|exists:students,id',
-            'resume_url' => 'nullable|string|max:255',
-        ]);
+        $roleSlug = $request->user()?->role?->slug;
+
+        if ($roleSlug === 'student') {
+            $student = Student::where('user_id', $request->user()->id)->firstOrFail();
+            $data = $request->validate([
+                'placement_drive_id' => 'required|exists:placement_drives,id',
+                'resume_url' => 'nullable|string|max:255',
+            ]);
+            $data['student_id'] = $student->id;
+        } else {
+            $data = $request->validate([
+                'placement_drive_id' => 'required|exists:placement_drives,id',
+                'student_id' => 'required|exists:students,id',
+                'resume_url' => 'nullable|string|max:255',
+            ]);
+        }
+
         PlacementApplication::create($data);
 
         return back()->with('success', 'Student nominated for placement drive.');
@@ -58,6 +130,10 @@ class CareerComplianceController extends Controller
 
     public function updatePlacementStatus(Request $request, PlacementApplication $application): RedirectResponse
     {
+        if (! in_array($request->user()?->role?->slug, ['super_admin', 'faculty'], true)) {
+            abort(403, 'You are not authorized to update placement selection status.');
+        }
+
         $status = $request->validate(['status' => 'required|in:Applied,Shortlisted,Interviewed,Selected,Rejected'])['status'];
         $application->update(['status' => $status]);
 
