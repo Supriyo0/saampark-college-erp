@@ -6,7 +6,8 @@
     <title>@yield('title', 'Saampark College ERP') — Saampark College Management System</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+@php($isLoginPage = request()->routeIs('login', 'home'))
+<body class="{{ $isLoginPage ? 'text-slate-800 antialiased min-h-screen flex flex-col bg-cover bg-center bg-fixed' : 'bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col' }}" @if($isLoginPage) style="background-image: linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.72)), url('{{ asset('images/login-bg.jpg') }}');" @endif>
 <header class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
     <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-xl font-bold tracking-tight">
         <img src="{{ asset('images/logo.png') }}" alt="Saampark College Logo" class="h-9 w-9 rounded-full bg-white object-contain p-0.5">
@@ -35,7 +36,7 @@
     @yield('content')
 </main>
 
-<footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+<footer class="{{ $isLoginPage ? 'bg-slate-950/80 border-t border-slate-800 py-4 text-center text-xs text-slate-300 backdrop-blur-sm' : 'bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500' }}">
     Saampark College ERP &bull; Complete Institutional Suite (NEP 2020 &amp; NAAC Ready)
 </footer>
 </body>

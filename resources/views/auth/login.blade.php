@@ -2,7 +2,7 @@
 @section('title', 'Sign In')
 
 @section('content')
-<div class="max-w-md mx-auto mt-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+<div class="max-w-md mx-auto mt-6 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/40 p-6 md:p-8">
     <div class="mb-6 flex items-center gap-3">
         <img src="{{ asset('images/logo.png') }}" alt="Saampark College Logo" class="h-12 w-12 rounded-full border border-slate-200 object-contain p-0.5 flex-shrink-0">
         <div>
