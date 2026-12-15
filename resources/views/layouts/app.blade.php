@@ -22,7 +22,6 @@
             <img src="{{ asset('images/logo.png') }}" alt="Saampark College Logo" class="h-10 w-10 rounded-full bg-white object-contain p-0.5 flex-shrink-0">
             <div>
                 <div class="text-lg font-bold tracking-tight text-white">Saampark <span class="text-amber-400">College</span> <span class="text-xs font-normal text-indigo-400">ERP</span></div>
-                <div class="text-[11px] text-slate-400">Higher-Ed Management Suite (30 Modules)</div>
             </div>
         </div>
 

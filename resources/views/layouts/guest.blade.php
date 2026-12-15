@@ -36,7 +36,7 @@
 </main>
 
 <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    Saampark College ERP &bull; Complete 30-Module Institutional Suite (NEP 2020 &amp; NAAC Ready)
+    Saampark College ERP &bull; Complete Institutional Suite (NEP 2020 &amp; NAAC Ready)
 </footer>
 </body>
 </html>
