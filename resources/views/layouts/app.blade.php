@@ -14,15 +14,21 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
 <div class="min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="no-print fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden"></div>
+
     <!-- Sidebar -->
-    <aside class="no-print w-64 bg-slate-900 text-slate-200 flex-shrink-0 flex flex-col">
-        <div class="px-5 py-4 border-b border-slate-800 flex items-center gap-3">
-            <img src="{{ asset('images/logo.png') }}" alt="Saampark College Logo" class="h-10 w-10 rounded-full bg-white object-contain p-0.5 flex-shrink-0">
-            <div>
-                <div class="text-lg font-bold tracking-tight text-white">Saampark <span class="text-amber-400">College</span> <span class="text-xs font-normal text-indigo-400">ERP</span></div>
+    <aside id="app-sidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex-shrink-0 flex flex-col transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="{{ asset('images/logo.png') }}" alt="Saampark College Logo" class="h-10 w-10 rounded-full bg-white object-contain p-0.5 flex-shrink-0">
+                <div class="min-w-0">
+                    <div class="text-lg font-bold tracking-tight text-white truncate">Saampark <span class="text-amber-400">College</span> <span class="text-xs font-normal text-indigo-400">ERP</span></div>
+                </div>
             </div>
+            <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1 rounded" aria-label="Close menu">✕</button>
         </div>
 
         @php($roleSlug = auth()->user()->role?->slug)
@@ -114,15 +120,18 @@
     <!-- Main Content -->
     <div class="flex-1 flex flex-col min-w-0">
         <!-- Header -->
-        <header class="no-print bg-white border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <h1 class="text-lg font-semibold text-slate-900">@yield('header', 'Dashboard')</h1>
+        <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden inline-flex items-center justify-center rounded-md border border-slate-300 p-2 text-slate-700 hover:bg-slate-100" aria-label="Open menu">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <h1 class="text-base sm:text-lg font-semibold text-slate-900 truncate">@yield('header', 'Dashboard')</h1>
             </div>
-            <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
                 @if($roleSlug === 'super_admin')
-                <a href="{{ route('admission.public') }}" target="_blank" class="px-3 py-1.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 font-medium">Admission Form ↗</a>
+                <a href="{{ route('admission.public') }}" target="_blank" class="hidden sm:inline-block px-3 py-1.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 font-medium">Admission Form ↗</a>
                 @endif
-                <div class="text-right">
+                <div class="text-right hidden sm:block">
                     <div class="font-semibold text-slate-800">{{ auth()->user()->name }}</div>
                     <div class="text-[11px] text-slate-500">{{ auth()->user()->role->name ?? 'User' }}</div>
                 </div>
@@ -133,7 +142,7 @@
             </div>
         </header>
 
-        <main class="flex-1 p-6 print-full">
+        <main class="flex-1 p-4 sm:p-6 print-full">
             @if (session('success'))
                 <div class="no-print mb-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm">
                     {{ session('success') }}
@@ -151,8 +160,21 @@
 
             @yield('content')
         </main>
+
+        <footer class="no-print bg-white border-t border-slate-200 px-4 sm:px-6 py-3 text-center text-xs text-slate-500">
+            &copy; {{ date('Y') }} <span class="font-semibold text-slate-700">Saampark Technology &amp; Research Private Limited</span> &bull; Saampark College ERP
+        </footer>
     </div>
 </div>
+<script>
+function toggleMobileSidebar(open) {
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (!sidebar || !backdrop) return;
+    sidebar.classList.toggle('-translate-x-full', !open);
+    backdrop.classList.toggle('hidden', !open);
+}
+</script>
 </body>
 </html>
 
