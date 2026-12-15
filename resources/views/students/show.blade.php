@@ -5,10 +5,15 @@
 @section('content')
 <div class="grid lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-lg font-bold text-slate-900">{{ $student->full_name }}</h2>
-                <p class="text-xs text-slate-500">{{ $student->unique_student_id }} &bull; {{ $student->registration_number }}</p>
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                @if($student->photo_path)
+                    <img src="{{ asset($student->photo_path) }}" alt="{{ $student->full_name }}" class="w-12 h-12 rounded-full object-cover border border-slate-200 flex-shrink-0">
+                @endif
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">{{ $student->full_name }}</h2>
+                    <p class="text-xs text-slate-500">{{ $student->unique_student_id }} &bull; {{ $student->registration_number }}</p>
+                </div>
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">{{ $student->status }}</span>
         </div>

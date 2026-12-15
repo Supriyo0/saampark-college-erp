@@ -50,6 +50,34 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
+    public function quickLogin(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'role' => ['required', 'string', 'in:super_admin,faculty,student,parent,accountant,librarian'],
+        ]);
+
+        $user = User::where('status', 'Active')
+            ->whereHas('role', fn ($q) => $q->where('slug', $validated['role']))
+            ->first();
+
+        if (! $user) {
+            return back()->withErrors(['email' => 'Demo account for the selected role is not available.']);
+        }
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+
+        AuditLog::create([
+            'user_id' => $user->id,
+            'action' => 'QUICK_LOGIN',
+            'module' => 'Auth',
+            'description' => 'Demo quick sign-in as ' . ($user->role?->name ?? $validated['role']) . ' (' . $user->email . ')',
+            'ip_address' => $request->ip(),
+        ]);
+
+        return redirect()->to($this->homeRouteForRole($user));
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         if (Auth::check()) {

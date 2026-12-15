@@ -204,6 +204,26 @@ class CollegeErpSeeder extends Seeder
             'phone' => '9845099887',
         ]);
 
+        $accountantUser = User::create([
+            'name' => 'Meera Deshmukh (Accounts)',
+            'email' => 'accountant@saamparkcollege.edu.in',
+            'password' => $password,
+            'role_id' => $roles['accountant']->id,
+            'campus_id' => $mainCampus->id,
+            'college_id' => $collegeTech->id,
+            'phone' => '9845033333',
+        ]);
+
+        $librarianUser = User::create([
+            'name' => 'Ramesh Kulkarni (Librarian)',
+            'email' => 'librarian@saamparkcollege.edu.in',
+            'password' => $password,
+            'role_id' => $roles['librarian']->id,
+            'campus_id' => $mainCampus->id,
+            'college_id' => $collegeTech->id,
+            'phone' => '9845044444',
+        ]);
+
         // 5. Departments & Courses
         $deptCse = Department::create(['college_id' => $collegeTech->id, 'code' => 'CSE', 'name' => 'Computer Science & Engineering', 'hod_name' => 'Dr. Vikramaditya Nair']);
         $deptEce = Department::create(['college_id' => $collegeTech->id, 'code' => 'ECE', 'name' => 'Electronics & Communication', 'hod_name' => 'Dr. Kavita Iyer']);
@@ -457,6 +477,7 @@ class CollegeErpSeeder extends Seeder
                 'emergency_contact_name' => 'Suresh ' . explode(' ', $sd[0])[1] ?? 'Parent',
                 'emergency_contact_phone' => '984509988' . $idx,
                 'admission_date' => '2025-08-01',
+                'photo_path' => 'images/avatars/student-' . ($idx + 1) . '.svg',
                 'status' => 'Active',
             ]);
             $students[] = $stu;

@@ -59,7 +59,19 @@
             @foreach($students as $stu)
                 <tr>
                     <td class="px-4 py-3 font-semibold text-indigo-700">{{ $stu->unique_student_id }}<div class="text-[10px] text-slate-400">{{ $stu->admission_number }}</div></td>
-                    <td class="px-4 py-3"><div class="font-medium text-slate-900">{{ $stu->full_name }}</div><div class="text-slate-500">{{ $stu->email }} &bull; {{ $stu->phone }}</div></td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2.5">
+                            @if($stu->photo_path)
+                                <img src="{{ asset($stu->photo_path) }}" alt="{{ $stu->full_name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 flex-shrink-0">
+                            @else
+                                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold flex-shrink-0">{{ substr($stu->full_name, 0, 1) }}</div>
+                            @endif
+                            <div>
+                                <div class="font-medium text-slate-900">{{ $stu->full_name }}</div>
+                                <div class="text-slate-500">{{ $stu->email }} &bull; {{ $stu->phone }}</div>
+                            </div>
+                        </div>
+                    </td>
                     <td class="px-4 py-3">{{ $stu->course->code ?? '' }} &bull; Sem {{ $stu->current_semester }}</td>
                     <td class="px-4 py-3">{{ $stu->category }}</td>
                     <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">{{ $stu->status }}</span></td>

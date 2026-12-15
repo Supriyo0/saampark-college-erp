@@ -14,9 +14,13 @@
             <div class="text-[11px] text-amber-300">{{ $student->college->campus->name ?? '' }}</div>
         </div>
         <div class="p-5 text-center space-y-2">
-            <div class="w-20 h-20 mx-auto rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center text-2xl font-bold border-2 border-indigo-300">
-                {{ substr($student->full_name, 0, 1) }}
-            </div>
+            @if($student->photo_path)
+                <img src="{{ asset($student->photo_path) }}" alt="{{ $student->full_name }}" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-indigo-300">
+            @else
+                <div class="w-20 h-20 mx-auto rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center text-2xl font-bold border-2 border-indigo-300">
+                    {{ substr($student->full_name, 0, 1) }}
+                </div>
+            @endif
             <div class="text-lg font-bold text-slate-900">{{ $student->full_name }}</div>
             <div class="text-xs font-semibold text-indigo-700">{{ $student->unique_student_id }} &bull; {{ $student->course->code }}</div>
 
